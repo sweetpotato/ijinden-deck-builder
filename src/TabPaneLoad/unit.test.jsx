@@ -31,10 +31,10 @@ function defaultRender() {
   const interruptSimulator = vi.fn()
 
   const { result } = renderHook(() =>
-    useTabPaneLoad(dispatchSetFromEntries, moveToDeck, interruptSimulator)
+    useTabPaneLoad(dispatchSetFromEntries, moveToDeck, interruptSimulator),
   )
   const { rerender, getByRole, getAllByRole, queryByRole } = render(
-    getRenderFn(result)(setDeckTitle)
+    getRenderFn(result)(setDeckTitle),
   )
   const defaultRerender = () => rerender(getRenderFn(result)(setDeckTitle))
 
@@ -71,7 +71,89 @@ test('デフォルトのレンダリング', async () => {
   expect(getByRole('button', { name: '保存済みレシピをすべて削除' })).toBeVisible()
 })
 
-test('保存済みデッキの表示と読込み', async () => {
+test('保存済みデッキの表示と読込み (メインのみ)', async () => {
+  // 初期状態ではデータベースは空
+  expect((await dbQueryDecks()).length).toBe(0)
+  // デッキを1つ保存する
+  const id = await dbAddDeck({
+    title: 'サンプルレシピ',
+    timestamp: Date.now(),
+    main: [
+      ['R-2', 4], // 源義経
+      ['R-3', 3], // 武田勝頼
+    ],
+    side: [],
+  })
+  // デッキが保存された
+  expect((await dbQueryDecks()).length).toBe(1)
+
+  const {
+    setDeckTitle,
+    dispatchSetFromEntries,
+    moveToDeck,
+    interruptSimulator,
+    defaultRerender,
+    getByRole,
+  } = defaultRender()
+
+  // ライブクエリの完了を waitFor で待つ
+  // prettier-ignore
+  await waitFor(() => expect(getByRole('list', { name: 'ロード' })).toBeVisible())
+  // 保存済みデッキは1つ
+  expect(getByRole('list', { name: 'ロード' }).children.length).toBe(1)
+  // 各保存済みデッキには #ID 形式の名前がついている
+  let deck = getByRole('listitem', { name: `#${id}` })
+  expect(deck).toHaveTextContent('サンプルレシピ')
+
+  // デッキを開く
+  await userEvent.click(within(deck).getByRole('button', { expanded: false }))
+
+  expect(setDeckTitle.mock.calls.length).toBe(0)
+  expect(dispatchSetFromEntries.mock.calls.length).toBe(0)
+  expect(moveToDeck.mock.calls.length).toBe(0)
+  expect(interruptSimulator.mock.calls.length).toBe(0)
+
+  defaultRerender()
+
+  // デッキが開かれた
+  deck = getByRole('listitem', { name: `#${id}` })
+  expect(within(deck).getByRole('button', { expanded: true })).toBeVisible()
+
+  // 含まれているカードと枚数の確認
+  const main = within(deck).getByRole('region', { name: 'メインデッキ' })
+  expect(within(main).getAllByRole('listitem').length).toBe(2)
+  const r2 = within(main).getAllByRole('listitem')[0]
+  expect(within(r2).getByRole('img')).toHaveAttribute('alt', '源義経')
+  expect(within(r2).getByRole('textbox')).toHaveTextContent(4)
+  const r3 = within(main).getAllByRole('listitem')[1]
+  expect(within(r3).getByRole('img')).toHaveAttribute('alt', '武田勝頼')
+  expect(within(r3).getByRole('textbox')).toHaveTextContent(3)
+
+  // サイドデッキは表示されない
+  // prettier-ignore
+  expect(within(deck).queryByRole('region', { name: 'サイドデッキ' })).toBeNull()
+
+  // 読込みボタンと削除ボタンがある
+  expect(within(deck).getByRole('button', { name: '読込み' })).toBeVisible()
+  expect(within(deck).getByRole('button', { name: '削除' })).toBeVisible()
+
+  // 読込みボタンを押す
+  await userEvent.click(within(deck).getByRole('button', { name: '読込み' }))
+
+  expect(setDeckTitle.mock.calls.length).toBe(1) // 呼ばれた
+  expect(setDeckTitle.mock.lastCall.length).toBe(1)
+  expect(setDeckTitle.mock.lastCall[0]).toBe('サンプルレシピ')
+  expect(dispatchSetFromEntries.mock.calls.length).toBe(1) // 呼ばれた
+  expect(dispatchSetFromEntries.mock.lastCall.length).toBe(2)
+  // prettier-ignore
+  expect(dispatchSetFromEntries.mock.lastCall[0]).toEqual([['R-2', 4], ['R-3', 3]])
+  // prettier-ignore
+  expect(dispatchSetFromEntries.mock.lastCall[1]).toEqual([])
+  expect(moveToDeck.mock.calls.length).toBe(1) // 呼ばれた
+  expect(interruptSimulator.mock.calls.length).toBe(1) // 呼ばれた
+})
+
+test('保存済みデッキの表示と読込み (サイドあり)', async () => {
   // 初期状態ではデータベースは空
   expect((await dbQueryDecks()).length).toBe(0)
   // デッキを1つ保存する
@@ -136,7 +218,7 @@ test('保存済みデッキの表示と読込み', async () => {
   const r5 = within(side).getAllByRole('listitem')[0]
   expect(within(r5).getByRole('img')).toHaveAttribute(
     'alt',
-    '坂上田村麻呂 (スターター)'
+    '坂上田村麻呂 (スターター)',
   )
   expect(within(r5).getByRole('textbox')).toHaveTextContent(2)
   const r6 = within(side).getAllByRole('listitem')[1]

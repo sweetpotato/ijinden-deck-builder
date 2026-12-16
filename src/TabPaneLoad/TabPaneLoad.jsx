@@ -161,7 +161,9 @@ const AccordionItemDeckSaved = memo(function AccordionItemDeckSaved({
           </Button>
         </div>
         <SectionPart title="メインデッキ" deck={new Map(deck.main)} />
-        <SectionPart title="サイドデッキ" deck={new Map(deck.side)} />
+        {numCardsSide >= 1 && (
+          <SectionPart title="サイドデッキ" deck={new Map(deck.side)} />
+        )}
       </AccordionBody>
     </AccordionItem>
   )
@@ -189,7 +191,7 @@ function SectionPart({ title, deck }) {
                   small
                 />
               </li>
-            )
+            ),
         )}
       </ul>
     </section>
