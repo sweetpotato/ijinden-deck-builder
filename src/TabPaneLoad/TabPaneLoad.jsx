@@ -189,7 +189,7 @@ function SectionPart({ title, deck }) {
                   small
                 />
               </li>
-            )
+            ),
         )}
       </ul>
     </section>

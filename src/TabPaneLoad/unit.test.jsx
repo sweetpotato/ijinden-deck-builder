@@ -31,10 +31,10 @@ function defaultRender() {
   const interruptSimulator = vi.fn()
 
   const { result } = renderHook(() =>
-    useTabPaneLoad(dispatchSetFromEntries, moveToDeck, interruptSimulator)
+    useTabPaneLoad(dispatchSetFromEntries, moveToDeck, interruptSimulator),
   )
   const { rerender, getByRole, getAllByRole, queryByRole } = render(
-    getRenderFn(result)(setDeckTitle)
+    getRenderFn(result)(setDeckTitle),
   )
   const defaultRerender = () => rerender(getRenderFn(result)(setDeckTitle))
 
@@ -136,7 +136,7 @@ test('保存済みデッキの表示と読込み', async () => {
   const r5 = within(side).getAllByRole('listitem')[0]
   expect(within(r5).getByRole('img')).toHaveAttribute(
     'alt',
-    '坂上田村麻呂 (スターター)'
+    '坂上田村麻呂 (スターター)',
   )
   expect(within(r5).getByRole('textbox')).toHaveTextContent(2)
   const r6 = within(side).getAllByRole('listitem')[1]
