@@ -12,10 +12,13 @@ import {
   IMAGE_WIDTH,
   REGULAR_FONT_SIZE,
   STROKE_WIDTH,
+  TITLE_FONT_SIZE,
+  TITLE_PADDING,
 } from './constants'
 import {
   getHeightCanvas,
   getHeightPart,
+  getHeightTitleWithTopGutter,
   getImageX,
   getImageY,
   getWidthCanvas,
@@ -25,9 +28,14 @@ const BLOCK_SIZE = 22
 const SEED = 'qnoaMuW16MLQ'
 const IMAGE_INFO = { w: IMAGE_WIDTH, h: IMAGE_HEIGHT }
 
-function CanvasScreenshot({ refCanvas, deckMain, deckSide, spec }) {
+function CanvasScreenshot({ refCanvas, deckTitle, deckMain, deckSide, spec }) {
+  const heightTitleWithTopGutter = getHeightTitleWithTopGutter(deckTitle)
   const widthCanvas = getWidthCanvas(spec.numColumns)
-  const heightCanvas = getHeightCanvas(spec.numRowsMain, spec.numRowsSide)
+  const heightCanvas = getHeightCanvas(
+    heightTitleWithTopGutter,
+    spec.numRowsMain,
+    spec.numRowsSide,
+  )
   const heightMain = getHeightPart(spec.numRowsMain)
 
   return (
@@ -39,12 +47,28 @@ function CanvasScreenshot({ refCanvas, deckMain, deckSide, spec }) {
     >
       <Layer>
         <Rect width={widthCanvas} height={heightCanvas} fill="white" />
+        {heightTitleWithTopGutter > 0 && (
+          <Group x={GUTTER} y={GUTTER}>
+            <Rect
+              width={widthCanvas - GUTTER * 2}
+              height={heightTitleWithTopGutter - GUTTER}
+              fill="black"
+            />
+            <Text
+              x={TITLE_PADDING}
+              y={TITLE_PADDING}
+              fontSize={TITLE_FONT_SIZE}
+              text={deckTitle}
+              fill="white"
+            />
+          </Group>
+        )}
         <GroupPart
           title="メインデッキ"
           deck={deckMain}
           numColumns={spec.numColumns}
           x={GUTTER}
-          y={GUTTER}
+          y={heightTitleWithTopGutter + GUTTER}
         />
         {deckSide.size > 0 && (
           <GroupPart
@@ -52,7 +76,7 @@ function CanvasScreenshot({ refCanvas, deckMain, deckSide, spec }) {
             deck={deckSide}
             numColumns={spec.numColumns}
             x={GUTTER}
-            y={GUTTER + heightMain + GUTTER}
+            y={heightTitleWithTopGutter + GUTTER + heightMain + GUTTER}
           />
         )}
       </Layer>

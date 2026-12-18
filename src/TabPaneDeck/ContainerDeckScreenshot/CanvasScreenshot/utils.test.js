@@ -31,8 +31,8 @@ test.each([
 ])(
   'キャンバス有効 (メイン%d枚、サイド%d枚)',
   (numEntriesMain, numEntriesSide) => {
-    const spec = getCanvasSpec(numEntriesMain, numEntriesSide)
-    expect(isCanvasEnabled(spec)).toBeTruthy()
+    const spec = getCanvasSpec('', numEntriesMain, numEntriesSide)
+    expect(isCanvasEnabled('', spec)).toBeTruthy()
   },
 )
 
@@ -47,7 +47,7 @@ test.each([
 ])(
   'キャンバス無効 (メイン%d枚、サイド%d枚)',
   (numEntriesMain, numEntriesSide) => {
-    const spec = getCanvasSpec(numEntriesMain, numEntriesSide)
-    expect(isCanvasEnabled(spec)).toBeFalsy()
+    const spec = getCanvasSpec('', numEntriesMain, numEntriesSide)
+    expect(isCanvasEnabled('', spec)).toBeFalsy()
   },
 )

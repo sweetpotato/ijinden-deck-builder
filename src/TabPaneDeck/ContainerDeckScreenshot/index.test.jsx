@@ -39,7 +39,11 @@ test.each([
     let getByRole
     await act(async () => {
       ;({ getByRole } = render(
-        <ContainerDeckScreenshot deckMain={deckMain} deckSide={deckSide} />,
+        <ContainerDeckScreenshot
+          deckTitle=""
+          deckMain={deckMain}
+          deckSide={deckSide}
+        />,
       ))
     })
 
@@ -104,7 +108,11 @@ test.each([
     let getByRole
     await act(async () => {
       ;({ getByRole } = render(
-        <ContainerDeckScreenshot deckMain={deckMain} deckSide={deckSide} />,
+        <ContainerDeckScreenshot
+          deckTitle=""
+          deckMain={deckMain}
+          deckSide={deckSide}
+        />,
       ))
     })
 

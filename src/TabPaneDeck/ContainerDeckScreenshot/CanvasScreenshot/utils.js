@@ -8,6 +8,8 @@ import {
   IMAGE_WIDTH,
   MAX_HEIGHT_CANVAS,
   MAX_WIDTH_CANVAS,
+  TITLE_FONT_SIZE,
+  TITLE_PADDING,
 } from './constants'
 
 export function getImageX(numColumns, i) {
@@ -16,6 +18,12 @@ export function getImageX(numColumns, i) {
 
 export function getImageY(numColumns, i) {
   return (IMAGE_HEIGHT + GUTTER) * Math.floor(i / numColumns)
+}
+
+export function getHeightTitleWithTopGutter(deckTitle) {
+  return deckTitle === ''
+    ? 0
+    : GUTTER + TITLE_PADDING + TITLE_FONT_SIZE + TITLE_PADDING
 }
 
 export function getWidthCanvas(numColumns) {
@@ -27,15 +35,22 @@ export function getHeightPart(numRows) {
   return HEADING_FONT_SIZE + (GUTTER + IMAGE_HEIGHT) * numRows
 }
 
-export function getHeightCanvas(numRowsMain, numRowsSide) {
+export function getHeightCanvas(
+  heightTitleWithTopGutter,
+  numRowsMain,
+  numRowsSide,
+) {
   const heightMain = getHeightPart(numRowsMain)
   const heightSide = getHeightPart(numRowsSide)
-  return numRowsSide === 0
-    ? GUTTER + heightMain + GUTTER
-    : GUTTER + heightMain + GUTTER + heightSide + GUTTER
+  return (
+    heightTitleWithTopGutter +
+    (numRowsSide === 0
+      ? GUTTER + heightMain + GUTTER
+      : GUTTER + heightMain + GUTTER + heightSide + GUTTER)
+  )
 }
 
-export function getCanvasSpec(numUniqueMain, numUniqueSide) {
+export function getCanvasSpec(deckTitle, numUniqueMain, numUniqueSide) {
   if (numUniqueMain === 0 && numUniqueSide === 0) {
     return {
       numRowsMain: 0,
@@ -67,7 +82,11 @@ export function getCanvasSpec(numUniqueMain, numUniqueSide) {
         const numRowsMain = Math.ceil(numUniqueMain / numColumns)
         const numRowsSide = Math.ceil(numUniqueSide / numColumns)
         const width = getWidthCanvas(numColumns)
-        const height = getHeightCanvas(numRowsMain, numRowsSide)
+        const height = getHeightCanvas(
+          getHeightTitleWithTopGutter(deckTitle),
+          numRowsMain,
+          numRowsSide,
+        )
         const aspectRatio = width / height
         // deviation は (0,1] の範囲を取る。
         const deviation =
@@ -87,8 +106,12 @@ export function getCanvasSpec(numUniqueMain, numUniqueSide) {
   )
 }
 
-export function isCanvasEnabled(spec) {
+export function isCanvasEnabled(deckTitle, spec) {
   const width = getWidthCanvas(spec.numColumns)
-  const height = getHeightCanvas(spec.numRowsMain, spec.numRowsSide)
+  const height = getHeightCanvas(
+    getHeightTitleWithTopGutter(deckTitle),
+    spec.numRowsMain,
+    spec.numRowsSide,
+  )
   return width <= MAX_WIDTH_CANVAS && height <= MAX_HEIGHT_CANVAS
 }
