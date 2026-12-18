@@ -20,9 +20,11 @@ test('レンダリング', () => {
   const { result } = renderHook(() => useCanvasScreenshot())
   const deckMain = new Map()
   const deckSide = new Map()
-  const spec = getCanvasSpec(deckMain.size, deckSide.size)
+  const spec = getCanvasSpec('', deckMain.size, deckSide.size)
 
-  const { container } = render(getRenderFn(result)(deckMain, deckSide, spec))
+  const { container } = render(
+    getRenderFn(result)('', deckMain, deckSide, spec),
+  )
 
   expect(getRef(result).current.toDataURL).toBeTypeOf('function')
 

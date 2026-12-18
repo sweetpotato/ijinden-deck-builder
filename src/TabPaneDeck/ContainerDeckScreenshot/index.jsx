@@ -15,9 +15,9 @@ const DTF = new Intl.DateTimeFormat([], {
   second: '2-digit',
 })
 
-function ContainerDeckScreenshot({ deckMain, deckSide }) {
+function ContainerDeckScreenshot({ deckTitle, deckMain, deckSide }) {
   const [ref, renderCanvas] = useCanvasScreenshot()
-  const spec = getCanvasSpec(deckMain.size, deckSide.size)
+  const spec = getCanvasSpec(deckTitle, deckMain.size, deckSide.size)
 
   function handleClickDownload() {
     const link = document.createElement('a')
@@ -36,7 +36,7 @@ function ContainerDeckScreenshot({ deckMain, deckSide }) {
       <div className="container-button m-2">
         <Button
           className="button-download"
-          disabled={!isCanvasEnabled(spec)}
+          disabled={!isCanvasEnabled(deckTitle, spec)}
           variant="outline-secondary"
           onClick={handleClickDownload}
         >
@@ -55,7 +55,7 @@ function ContainerDeckScreenshot({ deckMain, deckSide }) {
           レシピ画像をダウンロード
         </Button>
       </div>
-      {renderCanvas(deckMain, deckSide, spec)}
+      {renderCanvas(deckTitle, deckMain, deckSide, spec)}
     </>
   )
 }

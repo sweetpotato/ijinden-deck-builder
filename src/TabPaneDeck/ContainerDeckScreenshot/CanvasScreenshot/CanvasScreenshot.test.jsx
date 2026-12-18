@@ -52,9 +52,10 @@ test.each([
       render(
         <CanvasScreenshot
           refCanvas={getRef(result)}
+          deckTitle=""
           deckMain={deckMain}
           deckSide={deckSide}
-          spec={getCanvasSpec(deckMain.size, deckSide.size)}
+          spec={getCanvasSpec('', deckMain.size, deckSide.size)}
         />,
         { container },
       ),

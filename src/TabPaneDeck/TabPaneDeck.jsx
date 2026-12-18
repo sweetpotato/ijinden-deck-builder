@@ -145,7 +145,11 @@ function TabPaneDeck({
       <h3 className="m-2">デッキチェッカー</h3>
       <ContainerDeckValidator deckMain={deckMain} deckSide={deckSide} />
       <h2 className="m-2">レシピを共有</h2>
-      <ContainerDeckScreenshot deckMain={deckMain} deckSide={deckSide} />
+      <ContainerDeckScreenshot
+        deckTitle={deckTitle}
+        deckMain={deckMain}
+        deckSide={deckSide}
+      />
       <ContainerDeckShare deckMain={deckMain} deckSide={deckSide} />
       <ContainerDeckExport deckMain={deckMain} deckSide={deckSide} />
       <h2 className="m-2">共有リンクでインポート</h2>
